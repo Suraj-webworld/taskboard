@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Board — TaskBoard</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/board.css" />
+</head>
+<body class="board-page">
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Top App Navbar -->
+  <header class="navbar">
+    <a href="/dashboard.html" class="navbar-brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="18" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="11" rx="1"></rect>
+        </svg>
+      </span>
+      <span>TaskBoard</span>
+    </a>
+
+    <div class="navbar-actions">
+      <div id="nav-user" class="user-pill" hidden>
+        <span id="nav-user-avatar" class="avatar avatar-sm"></span>
+        <span id="nav-user-name" class="user-name-text"></span>
+      </div>
+      <button id="logout-btn" type="button" class="btn btn-secondary btn-sm">Log Out</button>
+    </div>
+  </header>
+
+  <!-- Board Header -->
+  <section class="board-header" aria-label="Board details">
+    <div class="board-title-group">
+      <a href="/dashboard.html" class="back-link" title="Back to Dashboard">← Boards</a>
+      <div class="board-heading-text">
+        <div class="board-name-row">
+          <h1 id="board-name" class="board-name">Loading board...</h1>
+          <span id="board-role-badge" class="badge" hidden></span>
+        </div>
+        <p id="board-description" class="board-description"></p>
+      </div>
+    </div>
+
+    <div class="board-header-controls">
+      <div
+        id="board-member-avatars"
+        class="avatar-stack"
+        role="button"
+        tabindex="0"
+        title="View or manage board members"
+        aria-label="Board members"
+      ></div>
+      <button id="open-members-btn" type="button" class="btn btn-secondary btn-sm">
+        Members
+      </button>
+      <button id="open-board-settings-btn" type="button" class="btn btn-secondary btn-sm" hidden>
+        Board Settings
+      </button>
+    </div>
+  </section>
+
+  <!-- Search & Filter Bar -->
+  <section class="filter-bar" aria-label="Search and filter tasks">
+    <div class="filter-controls">
+      <div class="search-input-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          id="filter-search"
+          type="search"
+          class="search-input"
+          placeholder="Search tasks by title or description..."
+          aria-label="Search tasks"
+        />
+      </div>
+
+      <select id="filter-priority" class="filter-select" aria-label="Filter by priority">
+        <option value="">All Priorities</option>
+        <option value="High">High Priority</option>
+        <option value="Medium">Medium Priority</option>
+        <option value="Low">Low Priority</option>
+      </select>
+
+      <select id="filter-assignee" class="filter-select" aria-label="Filter by assignee">
+        <option value="">All Assignees</option>
+        <option value="unassigned">Unassigned</option>
+      </select>
+
+      <button id="filter-my-tasks-btn" type="button" class="btn btn-secondary btn-sm btn-filter-toggle">
+        My Tasks
+      </button>
+
+      <button id="filter-reset-btn" type="button" class="btn btn-ghost btn-sm" hidden>
+        Clear Filters
+      </button>
+    </div>
+
+    <div id="filter-summary" class="filter-summary"></div>
+  </section>
+
+  <!-- Kanban Workspace -->
+  <main class="kanban-workspace">
+    <div id="board-loading" class="loading-state">
+      <span class="spinner spinner-lg" aria-hidden="true"></span>
+      <p>Loading board workspace...</p>
+    </div>
+
+    <div id="board-error" class="empty-state" hidden>
+      <h3>Unable to load board</h3>
+      <p id="board-error-message">This board may not exist or you do not have access.</p>
+      <a href="/dashboard.html" class="btn btn-primary">Return to Dashboard</a>
+    </div>
+
+    <div id="kanban-columns" class="kanban-columns" hidden></div>
+  </main>
+
+  <!-- Task Details Modal -->
+  <div id="task-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h2 id="task-modal-title" class="modal-title">Task Details</h2>
+        <button type="button" class="btn btn-ghost btn-icon" data-close-modal="task-modal" aria-label="Close modal">
+          ✕
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <form id="task-detail-form" novalidate>
+          <input type="hidden" id="task-id-input" />
+
+          <div class="form-group">
+            <label class="form-label" for="task-title-input">Title</label>
+            <input id="task-title-input" type="text" class="form-control" maxlength="160" required />
+            <span id="task-title-error" class="form-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="task-desc-input">Description</label>
+            <textarea id="task-desc-input" class="form-control" placeholder="Add more context or acceptance criteria..." maxlength="5000"></textarea>
+          </div>
+
+          <div class="task-modal-grid">
+            <div class="form-group">
+              <label class="form-label" for="task-priority-input">Priority</label>
+              <select id="task-priority-input" class="form-control">
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="task-due-input">Due Date</label>
+              <input id="task-due-input" type="date" class="form-control" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="task-assignee-input">Assignee</label>
+              <select id="task-assignee-input" class="form-control">
+                <option value="">Unassigned</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="task-column-input">Column</label>
+              <select id="task-column-input" class="form-control"></select>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+            <button id="delete-task-btn" type="button" class="btn btn-danger btn-sm">Delete Task</button>
+            <button id="save-task-btn" type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+
+        <hr class="modal-section-divider" />
+
+        <section aria-label="Comments">
+          <h3 class="section-heading">Comments (<span id="task-comments-count">0</span>)</h3>
+          <div id="task-comments-list" class="comments-list"></div>
+
+          <form id="comment-form" class="comment-form" novalidate>
+            <label class="sr-only" for="comment-input">Write a comment</label>
+            <textarea
+              id="comment-input"
+              class="form-control"
+              placeholder="Write a comment..."
+              maxlength="2000"
+              style="min-height: 70px;"
+            ></textarea>
+            <div style="display: flex; justify-content: flex-end;">
+              <button id="post-comment-btn" type="submit" class="btn btn-secondary btn-sm">Post Comment</button>
+            </div>
+          </form>
+        </section>
+
+        <hr class="modal-section-divider" />
+
+        <section aria-label="Task activity log">
+          <h3 class="section-heading">Activity Log</h3>
+          <div id="task-activity-list" class="activity-list"></div>
+        </section>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="task-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Board Members Modal -->
+  <div id="members-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="members-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="members-modal-title" class="modal-title">Board Members</h2>
+        <button type="button" class="btn btn-ghost btn-icon" data-close-modal="members-modal" aria-label="Close modal">
+          ✕
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="invite-member-form" hidden novalidate>
+          <label class="form-label" for="invite-email-input">Invite Existing User by Email</label>
+          <div class="invite-form-row" style="margin-top: 0.35rem;">
+            <input
+              id="invite-email-input"
+              type="email"
+              class="form-control"
+              placeholder="colleague@example.com"
+              required
+            />
+            <button id="invite-member-btn" type="submit" class="btn btn-primary">Invite</button>
+          </div>
+          <span id="invite-error" class="form-error"></span>
+        </form>
+
+        <div id="members-readonly-note" class="alert alert-info" hidden>
+          Only the board owner can invite or remove members.
+        </div>
+
+        <div id="members-list" class="members-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="members-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Column Modal -->
+  <div id="column-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="column-modal-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 id="column-modal-title" class="modal-title">Rename Column</h2>
+        <button type="button" class="btn btn-ghost btn-icon" data-close-modal="column-modal" aria-label="Close modal">✕</button>
+      </div>
+      <form id="column-form" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="column-edit-id" />
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="column-name-input">Column Name</label>
+            <input id="column-name-input" type="text" class="form-control" maxlength="60" required />
+            <span id="column-name-error" class="form-error"></span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="column-modal">Cancel</button>
+          <button id="column-save-btn" type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Board Settings Modal (Owner Only) -->
+  <div id="board-settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="board-settings-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="board-settings-title" class="modal-title">Board Settings</h2>
+        <button type="button" class="btn btn-ghost btn-icon" data-close-modal="board-settings-modal" aria-label="Close modal">✕</button>
+      </div>
+      <form id="board-settings-form" novalidate>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="settings-board-name">Board Name</label>
+            <input id="settings-board-name" type="text" class="form-control" maxlength="100" required />
+            <span id="settings-board-name-error" class="form-error"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="settings-board-desc">Description</label>
+            <textarea id="settings-board-desc" class="form-control" maxlength="500"></textarea>
+          </div>
+          <hr class="modal-section-divider" />
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+            <div>
+              <div style="font-weight: 600; color: var(--danger);">Delete Board</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">Permanently removes this board, all columns, and all tasks.</div>
+            </div>
+            <button id="delete-board-btn" type="button" class="btn btn-danger btn-sm">Delete Board</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="board-settings-modal">Cancel</button>
+          <button id="save-board-settings-btn" type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title" class="modal-title">Confirm Action</h2>
+        <button type="button" class="btn btn-ghost btn-icon" id="confirm-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" style="margin: 0; color: var(--text-secondary);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="confirm-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/dragdrop.js"></script>
+  <script src="/js/task.js"></script>
+  <script src="/js/board.js"></script>
+</body>
+</html>
