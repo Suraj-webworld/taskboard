@@ -1,0 +1,32 @@
+{
+  "name": "taskboard",
+  "version": "1.0.0",
+  "description": "TaskBoard - Kanban Task Management System (HTML5, CSS3, Vanilla JS, Node.js, Express, SQLite)",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/app.js",
+    "dev": "node --watch server/app.js",
+    "db:init": "node database/init.js",
+    "db:seed": "node database/init.js --seed",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "kanban",
+    "taskboard",
+    "sqlite",
+    "express",
+    "vanilla-js"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "better-sqlite3": "^13.2.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
+  }
+}
