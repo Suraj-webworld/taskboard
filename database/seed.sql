@@ -8,10 +8,11 @@
 PRAGMA foreign_keys = ON;
 
 -- Users (bcrypt hash of "Password123!" with 10 salt rounds)
-INSERT INTO users (id, name, email, password_hash) VALUES
-  (1, 'Alice Johnson', 'alice@taskboard.dev', '$2b$10$74a2HBGKxvHH4AHtsxrG3eYsYG7.s7K.A3dm6g6lz4bkP966PTQIO'),
-  (2, 'Bob Smith', 'bob@taskboard.dev', '$2b$10$74a2HBGKxvHH4AHtsxrG3eYsYG7.s7K.A3dm6g6lz4bkP966PTQIO'),
-  (3, 'Charlie Davis', 'charlie@taskboard.dev', '$2b$10$74a2HBGKxvHH4AHtsxrG3eYsYG7.s7K.A3dm6g6lz4bkP966PTQIO');
+-- Synthetic .dev sample accounts are explicitly seeded as verified for evaluation.
+INSERT INTO users (id, name, email, password_hash, email_verified, verified_at) VALUES
+  (1, 'Alice Johnson', 'alice@taskboard.dev', '$2b$10$74a2HBGKxvHH4AHtsxrG3eYsYG7.s7K.A3dm6g6lz4bkP966PTQIO', 1, CURRENT_TIMESTAMP),
+  (2, 'Bob Smith', 'bob@taskboard.dev', '$2b$10$74a2HBGKxvHH4AHtsxrG3eYsYG7.s7K.A3dm6g6lz4bkP966PTQIO', 1, CURRENT_TIMESTAMP),
+  (3, 'Charlie Davis', 'charlie@taskboard.dev', '$2b$10$74a2HBGKxvHH4AHtsxrG3eYsYG7.s7K.A3dm6g6lz4bkP966PTQIO', 1, CURRENT_TIMESTAMP);
 
 -- Sample Board
 INSERT INTO boards (id, name, description, owner_id) VALUES

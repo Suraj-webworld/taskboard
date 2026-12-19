@@ -8,6 +8,7 @@ TaskBoard uses a normalized SQLite database with strict foreign key enforcement 
 
 ```mermaid
 erDiagram
+    USERS ||--o{ EMAIL_VERIFICATION_TOKENS : "receives"
     USERS ||--o{ BOARDS : "owns (owner_id)"
     USERS ||--o{ BOARD_MEMBERS : "belongs to"
     BOARDS ||--o{ BOARD_MEMBERS : "has members"
@@ -26,7 +27,19 @@ erDiagram
         TEXT name
         TEXT email UK "UNIQUE COLLATE NOCASE"
         TEXT password_hash
+        INTEGER email_verified "0 | 1"
+        DATETIME verified_at
         DATETIME created_at
+    }
+
+    EMAIL_VERIFICATION_TOKENS {
+        INTEGER id PK
+        INTEGER user_id FK "REFERENCES users(id) ON DELETE CASCADE"
+        TEXT otp_hash "bcrypt hash of 6-digit OTP"
+        DATETIME expires_at
+        INTEGER attempts "max 5"
+        DATETIME created_at
+        DATETIME used_at
     }
 
     BOARDS {

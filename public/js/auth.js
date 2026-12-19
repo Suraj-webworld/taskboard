@@ -1,5 +1,5 @@
 /**
- * Login & Registration page logic.
+ * Login & Registration page logic with email verification redirect support.
  */
 (function () {
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -24,14 +24,42 @@
     });
   });
 
-  function showGlobalError(message) {
+  function showGlobalError(message, verificationInfo = null) {
     const box = document.getElementById('auth-error');
     if (!box) return;
     if (!message) {
       box.hidden = true;
-      box.textContent = '';
+      box.innerHTML = '';
+      return;
+    }
+
+    box.hidden = false;
+    if (verificationInfo) {
+      box.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:0.55rem;">
+          <span>${utils.escapeHtml(message)}</span>
+          <div>
+            <button type="button" id="go-verify-btn" class="btn btn-secondary btn-sm">
+              Verify Email Now →
+            </button>
+          </div>
+        </div>
+      `;
+      const goBtn = document.getElementById('go-verify-btn');
+      if (goBtn) {
+        goBtn.addEventListener('click', () => {
+          api.setPendingVerification({
+            email: verificationInfo.email,
+            maskedEmail: verificationInfo.maskedEmail,
+            verificationToken: verificationInfo.verificationToken || '',
+            autoPromptResend: true
+          });
+          window.location.href = `/verify-email.html?email=${encodeURIComponent(
+            verificationInfo.email
+          )}`;
+        });
+      }
     } else {
-      box.hidden = false;
       box.textContent = message;
     }
   }
@@ -50,6 +78,21 @@
   // Login Form
   const loginForm = document.getElementById('login-form');
   if (loginForm) {
+    // Show verified banner if redirected after OTP confirmation
+    const urlParams = new URLSearchParams(window.location.search);
+    const verifiedBox = document.getElementById('auth-success');
+    if (verifiedBox && urlParams.get('reset') === 'success') {
+      verifiedBox.hidden = false;
+      verifiedBox.textContent = 'Password reset successfully. Please log in with your new password.';
+    } else if (verifiedBox && urlParams.get('verified') === '1') {
+      verifiedBox.hidden = false;
+      verifiedBox.textContent = 'Email verified successfully! You can now sign in to your account.';
+      const prefillEmail = urlParams.get('email');
+      if (prefillEmail) {
+        document.getElementById('email').value = prefillEmail;
+      }
+    }
+
     document.querySelectorAll('.demo-fill-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.getElementById('email').value = btn.getAttribute('data-email');
@@ -92,7 +135,11 @@
         api.setSession(data.token, data.user);
         window.location.replace('/dashboard.html');
       } catch (err) {
-        showGlobalError(err.message);
+        if (err.code === 'EMAIL_VERIFICATION_REQUIRED' && err.details) {
+          showGlobalError(err.message, err.details);
+        } else {
+          showGlobalError(err.message);
+        }
         utils.setButtonLoading(submitBtn, false);
       }
     });
@@ -142,12 +189,17 @@
       if (!valid) return;
 
       const submitBtn = document.getElementById('register-submit');
-      utils.setButtonLoading(submitBtn, true, 'Creating account...');
+      utils.setButtonLoading(submitBtn, true, 'Creating account & sending OTP...');
 
       try {
         const data = await api.auth.register({ name, email, password });
-        api.setSession(data.token, data.user);
-        window.location.replace('/dashboard.html');
+        api.setPendingVerification({
+          email: data.email,
+          maskedEmail: data.maskedEmail,
+          verificationToken: data.verificationToken,
+          cooldownUntil: Date.now() + (data.resendCooldownSeconds || 60) * 1000
+        });
+        window.location.replace(`/verify-email.html?email=${encodeURIComponent(data.email)}`);
       } catch (err) {
         showGlobalError(err.message);
         utils.setButtonLoading(submitBtn, false);

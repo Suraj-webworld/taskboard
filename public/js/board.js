@@ -212,12 +212,20 @@
             )}" style="color: var(--danger);">🗑</button>`
           : '';
 
+        const dotColor =
+          idx === sortedColumns.length - 1
+            ? '#059669'
+            : idx === 0
+              ? '#64748b'
+              : '#4f46e5';
+
         return `
           <section class="kanban-column" data-column-id="${col.id}" aria-label="${utils.escapeHtml(
           col.name
         )} column">
             <header class="column-header" draggable="true" title="Drag to reorder column">
               <div class="column-title-group">
+                <span class="column-status-dot" style="background-color: ${dotColor};" aria-hidden="true"></span>
                 <h2 class="column-title">${utils.escapeHtml(col.name)}</h2>
                 <span class="column-count">${countLabel}</span>
               </div>

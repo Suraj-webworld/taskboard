@@ -11,7 +11,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.85rem 1.5rem;
+  padding: 0.8rem 1.5rem;
   background-color: var(--bg-surface);
   border-bottom: 1px solid var(--border-color);
   flex-wrap: wrap;
@@ -27,13 +27,15 @@
 .back-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.35rem 0.6rem;
+  gap: 0.35rem;
+  padding: 0.38rem 0.7rem;
   border-radius: var(--radius-md);
   color: var(--text-secondary);
-  font-size: 0.825rem;
-  font-weight: 500;
+  font-size: 0.82rem;
+  font-weight: 600;
   background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  transition: background-color var(--transition), color var(--transition);
 }
 
 .back-link:hover {
@@ -49,13 +51,14 @@
 .board-name-row {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
 }
 
 .board-name {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -69,13 +72,13 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 520px;
+  max-width: 540px;
 }
 
 .board-header-controls {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
 }
 
@@ -114,7 +117,7 @@
 .filter-controls {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
   flex-wrap: wrap;
   flex: 1;
 }
@@ -122,13 +125,13 @@
 .search-input-wrap {
   position: relative;
   min-width: 220px;
-  max-width: 300px;
+  max-width: 310px;
   flex: 1;
 }
 
 .search-input-wrap svg {
   position: absolute;
-  left: 0.65rem;
+  left: 0.7rem;
   top: 50%;
   transform: translateY(-50%);
   color: var(--text-muted);
@@ -138,10 +141,11 @@
 .search-input {
   width: 100%;
   height: 34px;
-  padding: 0.35rem 0.75rem 0.35rem 2.1rem;
+  padding: 0.35rem 0.75rem 0.35rem 2.15rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-primary);
   background-color: var(--bg-page);
 }
 
@@ -158,18 +162,22 @@
   border-radius: var(--radius-md);
   background-color: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 0.825rem;
+  font-size: 0.82rem;
 }
 
 .btn-filter-toggle.active {
   background-color: var(--primary-soft);
   color: var(--primary);
-  border-color: #93c5fd;
+  border-color: var(--primary-border);
 }
 
 .filter-summary {
-  font-size: 0.8rem;
-  color: var(--text-muted);
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background-color: var(--bg-subtle);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
@@ -185,7 +193,7 @@
 .kanban-columns {
   display: flex;
   align-items: flex-start;
-  gap: 1rem;
+  gap: 1.1rem;
   height: 100%;
   min-height: 400px;
 }
@@ -193,12 +201,12 @@
 .kanban-column {
   display: flex;
   flex-direction: column;
-  width: 312px;
-  min-width: 312px;
+  width: 318px;
+  min-width: 318px;
   max-height: 100%;
   background-color: var(--bg-subtle);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   transition: border-color var(--transition), box-shadow var(--transition), opacity var(--transition);
 }
 
@@ -208,7 +216,7 @@
 
 .kanban-column.column-drag-over {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.22);
 }
 
 .column-header {
@@ -216,7 +224,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.75rem 0.85rem 0.6rem;
+  padding: 0.8rem 0.9rem 0.65rem;
   cursor: grab;
 }
 
@@ -227,9 +235,17 @@
 .column-title-group {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   min-width: 0;
   flex: 1;
+}
+
+.column-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background-color: var(--primary);
 }
 
 .column-title {
@@ -248,75 +264,77 @@
   justify-content: center;
   min-width: 22px;
   height: 20px;
-  padding: 0 0.4rem;
+  padding: 0 0.45rem;
   border-radius: 999px;
-  background-color: var(--bg-hover);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
   color: var(--text-secondary);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
 }
 
 .column-actions {
   display: flex;
   align-items: center;
-  gap: 0.15rem;
+  gap: 0.1rem;
   flex-shrink: 0;
 }
 
 .column-task-list {
   flex: 1;
   overflow-y: auto;
-  padding: 0.25rem 0.65rem 0.5rem;
+  padding: 0.25rem 0.7rem 0.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  min-height: 76px;
+  gap: 0.65rem;
+  min-height: 78px;
   border-radius: var(--radius-md);
   transition: background-color var(--transition);
 }
 
 .column-task-list.drop-target-active {
-  background-color: rgba(37, 99, 235, 0.08);
-  outline: 2px dashed #93c5fd;
+  background-color: var(--primary-soft);
+  outline: 2px dashed var(--primary);
   outline-offset: -3px;
 }
 
 .column-empty {
-  padding: 1.25rem 0.75rem;
+  padding: 1.35rem 0.85rem;
   text-align: center;
   font-size: 0.8rem;
   color: var(--text-muted);
   border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-md);
-  background-color: rgba(255, 255, 255, 0.5);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface);
 }
 
 /* Task Cards */
 .task-card {
   position: relative;
-  padding: 0.75rem 0.85rem;
+  padding: 0.85rem 0.9rem;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xs);
   cursor: pointer;
   transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
 }
 
 .task-card:hover {
+  transform: translateY(-1px);
   border-color: var(--border-strong);
   box-shadow: var(--shadow-sm);
 }
 
 .task-card.is-dragging {
   opacity: 0.45;
-  transform: rotate(1deg);
+  transform: rotate(1.2deg);
 }
 
 .task-card.is-overdue {
   border-color: var(--danger-border);
   border-left: 4px solid var(--danger);
-  background-color: #fffafa;
+  background-color: var(--danger-soft);
 }
 
 .drop-indicator {
@@ -340,17 +358,17 @@
   font-size: 0.885rem;
   font-weight: 600;
   color: var(--text-primary);
-  line-height: 1.35;
+  line-height: 1.38;
   word-break: break-word;
 }
 
 .priority-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.1rem 0.45rem;
+  padding: 0.12rem 0.5rem;
   border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: 0.69rem;
+  font-weight: 700;
   border: 1px solid transparent;
   flex-shrink: 0;
 }
@@ -370,7 +388,7 @@
 .priority-low {
   background-color: var(--primary-soft);
   color: var(--primary);
-  border-color: #bfdbfe;
+  border-color: var(--primary-border);
 }
 
 .task-card-desc {
@@ -389,13 +407,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-top: 0.4rem;
+  margin-top: 0.45rem;
 }
 
 .task-meta-left {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
   flex-wrap: wrap;
 }
 
@@ -406,7 +424,7 @@
   font-size: 0.72rem;
   font-weight: 500;
   color: var(--text-secondary);
-  padding: 0.1rem 0.4rem;
+  padding: 0.14rem 0.45rem;
   border-radius: var(--radius-sm);
   background-color: var(--bg-subtle);
 }
@@ -414,13 +432,14 @@
 .due-chip.overdue {
   background-color: var(--danger-soft);
   color: var(--danger);
+  border: 1px solid var(--danger-border);
   font-weight: 600;
 }
 
 .comment-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.22rem;
   font-size: 0.72rem;
   color: var(--text-muted);
 }
@@ -430,15 +449,15 @@
   align-items: center;
   justify-content: flex-end;
   gap: 0.4rem;
-  margin-top: 0.55rem;
+  margin-top: 0.6rem;
   padding-top: 0.45rem;
-  border-top: 1px solid var(--bg-subtle);
+  border-top: 1px solid var(--border-color);
 }
 
 .task-move-select {
   width: 100%;
-  height: 26px;
-  padding: 0 0.4rem;
+  height: 27px;
+  padding: 0 0.45rem;
   font-size: 0.74rem;
   color: var(--text-secondary);
   background-color: var(--bg-page);
@@ -453,7 +472,7 @@
 
 /* Quick Add Task Form */
 .column-footer {
-  padding: 0.5rem 0.65rem 0.7rem;
+  padding: 0.55rem 0.7rem 0.75rem;
 }
 
 .quick-add-form {
@@ -464,10 +483,11 @@
 .quick-add-input {
   flex: 1;
   height: 34px;
-  padding: 0.35rem 0.6rem;
+  padding: 0.35rem 0.65rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   font-size: 0.825rem;
+  color: var(--text-primary);
   background-color: var(--bg-surface);
 }
 
@@ -478,18 +498,18 @@
 
 /* Add Column Box */
 .add-column-panel {
-  width: 280px;
-  min-width: 280px;
-  padding: 0.85rem;
-  background-color: rgba(241, 245, 249, 0.75);
+  width: 288px;
+  min-width: 288px;
+  padding: 0.95rem;
+  background-color: var(--bg-surface);
   border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 
 .add-column-form {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.55rem;
 }
 
 .add-column-actions {
@@ -498,11 +518,19 @@
   gap: 0.5rem;
 }
 
-/* Task Details Modal */
-.task-modal-grid {
+/* Task Details Modal Two-Column SaaS Layout */
+.task-modal-split {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.85rem;
+  grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.task-modal-sidebar {
+  padding: 1rem;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
 }
 
 .modal-section-divider {
@@ -526,7 +554,7 @@
 }
 
 .comment-item {
-  padding: 0.7rem 0.85rem;
+  padding: 0.75rem 0.9rem;
   background-color: var(--bg-page);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -584,8 +612,8 @@
   gap: 0.75rem;
   font-size: 0.78rem;
   color: var(--text-secondary);
-  padding: 0.3rem 0;
-  border-bottom: 1px solid var(--bg-subtle);
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .activity-item strong {
@@ -605,10 +633,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.6rem 0.75rem;
+  padding: 0.65rem 0.8rem;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  background-color: var(--bg-surface);
+  background-color: var(--bg-page);
 }
 
 .member-info {
@@ -659,11 +687,11 @@
   }
 
   .kanban-column {
-    width: 286px;
-    min-width: 286px;
+    width: 288px;
+    min-width: 288px;
   }
 
-  .task-modal-grid {
+  .task-modal-split {
     grid-template-columns: 1fr;
   }
 

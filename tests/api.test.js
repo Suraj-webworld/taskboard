@@ -1,6 +1,7 @@
 const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
+const nodemailer = require('nodemailer');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -8,46 +9,95 @@ process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test_secret_for_taskboard_suite';
 
 const { initDatabase, setDb, closeDb, getDb } = require('../server/db');
+const emailService = require('../server/services/email.service');
+const { clearRateLimitStores } = require('../server/middleware/rateLimit.middleware');
 const app = require('../server/app');
 
-async function registerUser(name, email, password = 'Password123!') {
-  const res = await request(app)
+const sentEmails = [];
+const testTransport = nodemailer.createTransport({
+  jsonTransport: true
+});
+
+const wrappedTestTransport = {
+  async sendMail(mailOptions) {
+    const info = await testTransport.sendMail(mailOptions);
+    sentEmails.push(JSON.parse(info.message));
+    return info;
+  }
+};
+
+function extractLatestOtpFor(email) {
+  const matchEmail = [...sentEmails]
+    .reverse()
+    .find((m) => m.to && m.to.some((entry) => entry.address.toLowerCase() === email.toLowerCase()));
+  if (!matchEmail) return null;
+  const otpMatch = String(matchEmail.text || '').match(/Verification Code:\s*(\d{6})/);
+  return otpMatch ? otpMatch[1] : null;
+}
+
+async function registerAndVerifyUser(name, email, password = 'Password123!') {
+  const regRes = await request(app)
     .post('/api/auth/register')
     .send({ name, email, password });
-  return res;
+  assert.equal(regRes.status, 201);
+  assert.equal(regRes.body.data.requiresVerification, true);
+  assert.equal(regRes.body.data.token, undefined);
+
+  const otp = extractLatestOtpFor(email);
+  assert.ok(otp, `Expected OTP email for ${email}`);
+
+  const verifyRes = await request(app)
+    .post('/api/auth/verify-email')
+    .send({ email, otp });
+  assert.equal(verifyRes.status, 200);
+
+  const loginRes = await request(app)
+    .post('/api/auth/login')
+    .send({ email, password });
+  assert.equal(loginRes.status, 200);
+  return loginRes;
 }
 
 describe('TaskBoard REST API Integration Tests', () => {
   beforeEach(() => {
+    sentEmails.length = 0;
+    clearRateLimitStores();
+    emailService.setTransporterForTesting(wrappedTestTransport);
     const db = initDatabase(':memory:');
     setDb(db);
   });
 
   afterEach(() => {
+    emailService.setTransporterForTesting(null);
     closeDb();
   });
 
   describe('Authentication Module', () => {
-    it('registers a user, hashes password, and rejects duplicate emails', async () => {
-      const res = await registerUser('Alice Test', 'Alice@Example.com');
-      assert.equal(res.status, 201);
-      assert.equal(res.body.success, true);
-      assert.ok(res.body.data.token);
-      assert.equal(res.body.data.user.email, 'alice@example.com');
-      assert.equal(res.body.data.user.password_hash, undefined);
+    it('registers a user with OTP verification, hashes password, and rejects duplicate emails', async () => {
+      const loginRes = await registerAndVerifyUser('Alice Test', 'Alice@Example.com');
+      assert.equal(loginRes.status, 200);
+      assert.ok(loginRes.body.data.token);
+      assert.equal(loginRes.body.data.user.email, 'alice@example.com');
+      assert.equal(loginRes.body.data.user.email_verified, true);
+      assert.equal(loginRes.body.data.user.password_hash, undefined);
 
       // Verify bcrypt hash stored in SQLite
-      const row = getDb().prepare('SELECT password_hash FROM users WHERE id = ?').get(res.body.data.user.id);
+      const row = getDb()
+        .prepare('SELECT password_hash, email_verified FROM users WHERE id = ?')
+        .get(loginRes.body.data.user.id);
       assert.ok(row.password_hash.startsWith('$2'));
+      assert.equal(row.email_verified, 1);
 
       // Duplicate email (case-insensitive)
-      const dup = await registerUser('Alice Clone', 'alice@example.com');
+      const dup = await request(app)
+        .post('/api/auth/register')
+        .send({ name: 'Alice Clone', email: 'alice@example.com', password: 'Password123!' });
       assert.equal(dup.status, 400);
       assert.equal(dup.body.success, false);
     });
 
     it('logs in with valid credentials and rejects invalid credentials or missing JWT', async () => {
-      await registerUser('Alice Test', 'alice@example.com', 'Secret123!');
+      await registerAndVerifyUser('Alice Test', 'alice@example.com', 'Secret123!');
 
       const loginOk = await request(app)
         .post('/api/auth/login')
@@ -67,11 +117,10 @@ describe('TaskBoard REST API Integration Tests', () => {
 
   describe('Boards, Members & Authorization', () => {
     it('creates a board with 3 default columns and enforces owner vs member vs non-member access', async () => {
-      const alice = (await registerUser('Alice', 'alice@test.com')).body.data;
-      const bob = (await registerUser('Bob', 'bob@test.com')).body.data;
-      const charlie = (await registerUser('Charlie', 'charlie@test.com')).body.data;
+      const alice = (await registerAndVerifyUser('Alice', 'alice@test.com')).body.data;
+      const bob = (await registerAndVerifyUser('Bob', 'bob@test.com')).body.data;
+      const charlie = (await registerAndVerifyUser('Charlie', 'charlie@test.com')).body.data;
 
-      // Alice creates board
       const createRes = await request(app)
         .post('/api/boards')
         .set('Authorization', `Bearer ${alice.token}`)
@@ -97,7 +146,6 @@ describe('TaskBoard REST API Integration Tests', () => {
         .send({ email: 'bob@test.com' });
       assert.equal(inviteRes.status, 201);
 
-      // Bob can now view board and list it
       const bobList = await request(app)
         .get('/api/boards')
         .set('Authorization', `Bearer ${bob.token}`);
@@ -144,9 +192,9 @@ describe('TaskBoard REST API Integration Tests', () => {
 
   describe('Columns, Tasks, Search & Comments', () => {
     it('manages columns safely, validates assignees, filters tasks, and enforces comment author deletion', async () => {
-      const alice = (await registerUser('Alice', 'alice@test.com')).body.data;
-      const bob = (await registerUser('Bob', 'bob@test.com')).body.data;
-      const outsider = (await registerUser('Eve', 'eve@test.com')).body.data;
+      const alice = (await registerAndVerifyUser('Alice', 'alice@test.com')).body.data;
+      const bob = (await registerAndVerifyUser('Bob', 'bob@test.com')).body.data;
+      const outsider = (await registerAndVerifyUser('Eve', 'eve@test.com')).body.data;
 
       const boardData = (
         await request(app)
@@ -162,7 +210,6 @@ describe('TaskBoard REST API Integration Tests', () => {
         .set('Authorization', `Bearer ${alice.token}`)
         .send({ email: 'bob@test.com' });
 
-      // Add & reorder column
       const newColRes = await request(app)
         .post(`/api/boards/${boardId}/columns`)
         .set('Authorization', `Bearer ${bob.token}`)
@@ -180,7 +227,6 @@ describe('TaskBoard REST API Integration Tests', () => {
         ['To Do', 'In Progress', 'Code Review', 'Done']
       );
 
-      // Create tasks
       const task1 = (
         await request(app)
           .post(`/api/columns/${todoCol.id}/tasks`)
@@ -204,20 +250,17 @@ describe('TaskBoard REST API Integration Tests', () => {
           assigneeId: alice.user.id
         });
 
-      // Reject assigning task to non-member
       const badAssign = await request(app)
         .put(`/api/tasks/${task1.id}`)
         .set('Authorization', `Bearer ${alice.token}`)
         .send({ assigneeId: outsider.user.id });
       assert.equal(badAssign.status, 400);
 
-      // Prevent deleting non-empty column
       const deleteNonEmpty = await request(app)
         .delete(`/api/columns/${todoCol.id}`)
         .set('Authorization', `Bearer ${alice.token}`);
       assert.equal(deleteNonEmpty.status, 400);
 
-      // Member cannot delete empty column; owner can
       const bobDelCol = await request(app)
         .delete(`/api/columns/${reviewCol.id}`)
         .set('Authorization', `Bearer ${bob.token}`);
@@ -228,7 +271,6 @@ describe('TaskBoard REST API Integration Tests', () => {
         .set('Authorization', `Bearer ${alice.token}`);
       assert.equal(ownerDelCol.status, 200);
 
-      // Combined search & filters
       const searchRes = await request(app)
         .get(`/api/boards/${boardId}/tasks?q=JWT&priority=High&assignee=${bob.user.id}`)
         .set('Authorization', `Bearer ${alice.token}`);
@@ -242,7 +284,6 @@ describe('TaskBoard REST API Integration Tests', () => {
       assert.equal(myTasksRes.status, 200);
       assert.equal(myTasksRes.body.data.tasks.length, 1);
 
-      // Comments & author-only deletion
       const cmtRes = await request(app)
         .post(`/api/tasks/${task1.id}/comments`)
         .set('Authorization', `Bearer ${bob.token}`)
@@ -250,19 +291,16 @@ describe('TaskBoard REST API Integration Tests', () => {
       assert.equal(cmtRes.status, 201);
       const commentId = cmtRes.body.data.comment.id;
 
-      // Alice cannot delete Bob's comment
       const aliceDelCmt = await request(app)
         .delete(`/api/comments/${commentId}`)
         .set('Authorization', `Bearer ${alice.token}`);
       assert.equal(aliceDelCmt.status, 403);
 
-      // Bob can delete his own comment
       const bobDelCmt = await request(app)
         .delete(`/api/comments/${commentId}`)
         .set('Authorization', `Bearer ${bob.token}`);
       assert.equal(bobDelCmt.status, 200);
 
-      // Removing Bob unassigns his tasks
       const remRes = await request(app)
         .delete(`/api/boards/${boardId}/members/${bob.user.id}`)
         .set('Authorization', `Bearer ${alice.token}`);
@@ -293,7 +331,7 @@ describe('TaskBoard REST API Integration Tests', () => {
     });
 
     it('loads a board with 100 tasks well under 2 seconds', async () => {
-      const alice = (await registerUser('Perf User', 'perf@test.com')).body.data;
+      const alice = (await registerAndVerifyUser('Perf User', 'perf@test.com')).body.data;
       const boardData = (
         await request(app)
           .post('/api/boards')

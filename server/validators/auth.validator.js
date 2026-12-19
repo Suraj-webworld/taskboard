@@ -1,6 +1,7 @@
 const { AppError } = require('../utils/errors');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const OTP_REGEX = /^\d{6}$/;
 
 function validateRegister(body) {
   const errors = [];
@@ -44,8 +45,87 @@ function validateLogin(body) {
   return { email, password };
 }
 
+function validateVerifyEmail(body) {
+  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const otp = typeof body?.otp === 'string' ? body.otp.trim() : '';
+
+  if (!EMAIL_REGEX.test(email)) {
+    throw new AppError(400, 'Please provide a valid email address.');
+  }
+  if (!OTP_REGEX.test(otp)) {
+    throw new AppError(400, 'Please enter a valid 6-digit numeric verification code.');
+  }
+
+  return { email, otp };
+}
+
+function validateResendVerification(body) {
+  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+  if (!EMAIL_REGEX.test(email)) {
+    throw new AppError(400, 'Please provide a valid email address.');
+  }
+  return { email };
+}
+
+function validateChangeVerificationEmail(body) {
+  const newEmail = typeof body?.newEmail === 'string' ? body.newEmail.trim().toLowerCase() : '';
+  if (!EMAIL_REGEX.test(newEmail) || newEmail.length > 120) {
+    throw new AppError(400, 'Please provide a valid new email address.');
+  }
+  return { newEmail };
+}
+
+function validateForgotPassword(body) {
+  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+  if (!EMAIL_REGEX.test(email) || email.length > 120) {
+    throw new AppError(400, 'Please provide a valid email address.');
+  }
+  return { email };
+}
+
+function validateVerifyResetOtp(body) {
+  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const otp = typeof body?.otp === 'string' ? body.otp.trim() : '';
+  if (!EMAIL_REGEX.test(email) || email.length > 120) {
+    throw new AppError(400, 'Please provide a valid email address.');
+  }
+  if (!OTP_REGEX.test(otp)) {
+    throw new AppError(400, 'Please enter a valid 6-digit numeric reset code.');
+  }
+  return { email, otp };
+}
+
+function validateResetPassword(body) {
+  const resetToken = typeof body?.resetToken === 'string' ? body.resetToken.trim() : '';
+  const password = typeof body?.password === 'string' ? body.password : '';
+
+  if (!/^[a-f0-9]{64}$/i.test(resetToken)) {
+    throw new AppError(400, 'A valid password reset authorization token is required.');
+  }
+  if (
+    password.length < 8 ||
+    password.length > 128 ||
+    !/[A-Z]/.test(password) ||
+    !/[a-z]/.test(password) ||
+    !/\d/.test(password) ||
+    !/[^A-Za-z0-9]/.test(password)
+  ) {
+    throw new AppError(
+      400,
+      'Password must be 8-128 characters and include uppercase, lowercase, a number, and a special character.'
+    );
+  }
+  return { resetToken, password };
+}
+
 module.exports = {
   validateRegister,
   validateLogin,
+  validateVerifyEmail,
+  validateResendVerification,
+  validateChangeVerificationEmail,
+  validateForgotPassword,
+  validateVerifyResetOtp,
+  validateResetPassword,
   EMAIL_REGEX
 };

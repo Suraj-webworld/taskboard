@@ -8,7 +8,35 @@ CREATE TABLE IF NOT EXISTS users (
   name TEXT NOT NULL,
   email TEXT NOT NULL UNIQUE COLLATE NOCASE,
   password_hash TEXT NOT NULL,
+  email_verified INTEGER NOT NULL DEFAULT 0 CHECK (email_verified IN (0, 1)),
+  verified_at DATETIME DEFAULT NULL,
+  auth_version INTEGER NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS email_verification_tokens (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  otp_hash TEXT NOT NULL,
+  expires_at DATETIME NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  used_at DATETIME DEFAULT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  otp_hash TEXT NOT NULL,
+  expires_at DATETIME NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  used_at DATETIME DEFAULT NULL,
+  reset_token_hash TEXT DEFAULT NULL,
+  reset_token_expires_at DATETIME DEFAULT NULL,
+  reset_completed_at DATETIME DEFAULT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS boards (
@@ -89,3 +117,8 @@ CREATE INDEX IF NOT EXISTS idx_tasks_col_pos ON tasks(column_id, position);
 CREATE INDEX IF NOT EXISTS idx_tasks_assignee_id ON tasks(assignee_id);
 CREATE INDEX IF NOT EXISTS idx_comments_task_id ON comments(task_id);
 CREATE INDEX IF NOT EXISTS idx_activity_task_id ON activity_log(task_id);
+CREATE INDEX IF NOT EXISTS idx_evt_user_id ON email_verification_tokens(user_id);
+CREATE INDEX IF NOT EXISTS idx_evt_user_active ON email_verification_tokens(user_id, used_at, expires_at);
+CREATE INDEX IF NOT EXISTS idx_prt_user_created ON password_reset_tokens(user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_prt_active_otp ON password_reset_tokens(user_id, used_at, expires_at);
+CREATE INDEX IF NOT EXISTS idx_prt_reset_token ON password_reset_tokens(reset_token_hash);

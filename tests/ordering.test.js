@@ -1,12 +1,18 @@
 const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
+const nodemailer = require('nodemailer');
 
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test_secret_for_ordering_suite';
 
 const { initDatabase, setDb, closeDb, getDb } = require('../server/db');
+const emailService = require('../server/services/email.service');
+const { clearRateLimitStores } = require('../server/middleware/rateLimit.middleware');
 const app = require('../server/app');
+
+const sentEmails = [];
+const jsonTransport = nodemailer.createTransport({ jsonTransport: true });
 
 describe('Task Ordering & Transaction Integrity Tests', () => {
   let token;
@@ -15,13 +21,32 @@ describe('Task Ordering & Transaction Integrity Tests', () => {
   let colB;
 
   beforeEach(async () => {
+    sentEmails.length = 0;
+    clearRateLimitStores();
+    emailService.setTransporterForTesting({
+      async sendMail(mailOptions) {
+        const info = await jsonTransport.sendMail(mailOptions);
+        sentEmails.push(JSON.parse(info.message));
+        return info;
+      }
+    });
+
     const db = initDatabase(':memory:');
     setDb(db);
 
-    const reg = await request(app)
+    const email = 'order@test.com';
+    const password = 'Password123!';
+    await request(app)
       .post('/api/auth/register')
-      .send({ name: 'Order Tester', email: 'order@test.com', password: 'Password123!' });
-    token = reg.body.data.token;
+      .send({ name: 'Order Tester', email, password });
+
+    const otpMatch = String(sentEmails[sentEmails.length - 1]?.text || '').match(
+      /Verification Code:\s*(\d{6})/
+    );
+    await request(app).post('/api/auth/verify-email').send({ email, otp: otpMatch[1] });
+
+    const login = await request(app).post('/api/auth/login').send({ email, password });
+    token = login.body.data.token;
 
     const boardRes = await request(app)
       .post('/api/boards')
@@ -34,6 +59,7 @@ describe('Task Ordering & Transaction Integrity Tests', () => {
   });
 
   afterEach(() => {
+    emailService.setTransporterForTesting(null);
     closeDb();
   });
 
@@ -58,7 +84,6 @@ describe('Task Ordering & Transaction Integrity Tests', () => {
     const t2 = await createTask(colA.id, 'T2');
     const t3 = await createTask(colA.id, 'T3');
 
-    // Move T0 from index 0 to index 2 -> [T1, T2, T0, T3]
     const moveDown = await request(app)
       .patch(`/api/tasks/${t0.id}/move`)
       .set('Authorization', `Bearer ${token}`)
@@ -74,7 +99,6 @@ describe('Task Ordering & Transaction Integrity Tests', () => {
       ]
     );
 
-    // Move T3 from index 3 to index 0 -> [T3, T1, T2, T0]
     const moveUp = await request(app)
       .patch(`/api/tasks/${t3.id}/move`)
       .set('Authorization', `Bearer ${token}`)
@@ -92,14 +116,13 @@ describe('Task Ordering & Transaction Integrity Tests', () => {
   });
 
   it('moves tasks across columns and renumbers both source and target contiguously', async () => {
-    const a0 = await createTask(colA.id, 'A0');
+    await createTask(colA.id, 'A0');
     const a1 = await createTask(colA.id, 'A1');
-    const a2 = await createTask(colA.id, 'A2');
+    await createTask(colA.id, 'A2');
 
-    const b0 = await createTask(colB.id, 'B0');
-    const b1 = await createTask(colB.id, 'B1');
+    await createTask(colB.id, 'B0');
+    await createTask(colB.id, 'B1');
 
-    // Move A1 into colB at index 1 -> colA: [A0(0), A2(1)], colB: [B0(0), A1(1), B1(2)]
     const moveCross = await request(app)
       .patch(`/api/tasks/${a1.id}/move`)
       .set('Authorization', `Bearer ${token}`)
@@ -116,7 +139,6 @@ describe('Task Ordering & Transaction Integrity Tests', () => {
       { title: 'B1', position: 2 }
     ]);
 
-    // Deleting A1 renumbers colB -> [B0(0), B1(1)]
     const delRes = await request(app)
       .delete(`/api/tasks/${a1.id}`)
       .set('Authorization', `Bearer ${token}`);

@@ -2,16 +2,52 @@
  * Shared frontend utilities for TaskBoard.
  */
 (function () {
+  const THEME_KEY = 'taskboard_theme';
   const AVATAR_COLORS = [
+    '#4f46e5',
     '#2563eb',
     '#059669',
     '#d97706',
     '#7c3aed',
     '#db2777',
     '#0891b2',
-    '#4f46e5',
     '#dc2626'
   ];
+
+  function applyTheme(theme) {
+    const resolved = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', resolved);
+    localStorage.setItem(THEME_KEY, resolved);
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      const isDark = resolved === 'dark';
+      btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      btn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      const labelEl = btn.querySelector('.theme-label');
+      if (labelEl) {
+        labelEl.textContent = isDark ? 'Light mode' : 'Dark mode';
+      }
+      const iconEl = btn.querySelector('.theme-icon');
+      if (iconEl) {
+        iconEl.textContent = isDark ? '☀' : '☾';
+      }
+    });
+  }
+
+  function initTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'dark' || saved === 'light') {
+      applyTheme(saved);
+    } else {
+      applyTheme('light');
+    }
+
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      });
+    });
+  }
 
   function escapeHtml(value) {
     if (value === null || value === undefined) return '';
@@ -63,7 +99,6 @@
 
   function formatDateTime(isoStr) {
     if (!isoStr) return '';
-    // SQLite CURRENT_TIMESTAMP is "YYYY-MM-DD HH:MM:SS" in UTC
     const normalized = isoStr.includes('T') ? isoStr : `${isoStr.replace(' ', 'T')}Z`;
     const date = new Date(normalized);
     if (Number.isNaN(date.getTime())) return isoStr;
@@ -83,39 +118,46 @@
     toast.className = `toast toast-${type}`;
     toast.setAttribute('role', 'status');
 
+    const dot = document.createElement('span');
+    dot.className = 'toast-dot';
+    dot.setAttribute('aria-hidden', 'true');
+
     const textSpan = document.createElement('span');
+    textSpan.className = 'toast-message';
     textSpan.textContent = message;
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.className = 'btn btn-ghost btn-icon';
-    closeBtn.style.width = '22px';
-    closeBtn.style.height = '22px';
+    closeBtn.className = 'btn btn-ghost btn-icon toast-close';
     closeBtn.setAttribute('aria-label', 'Dismiss notification');
     closeBtn.textContent = '✕';
     closeBtn.addEventListener('click', () => toast.remove());
 
+    toast.appendChild(dot);
     toast.appendChild(textSpan);
     toast.appendChild(closeBtn);
     container.appendChild(toast);
 
     setTimeout(() => {
       if (toast.isConnected) toast.remove();
-    }, 4200);
+    }, 4500);
   }
 
   function setButtonLoading(button, isLoading, loadingText = 'Saving...') {
     if (!button) return;
     if (isLoading) {
-      if (!button.dataset.originalText) {
-        button.dataset.originalText = button.textContent.trim();
+      if (!button.dataset.originalHtml) {
+        button.dataset.originalHtml = button.innerHTML;
       }
       button.disabled = true;
-      button.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${escapeHtml(loadingText)}`;
+      button.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${escapeHtml(
+        loadingText
+      )}</span>`;
     } else {
       button.disabled = false;
-      if (button.dataset.originalText) {
-        button.textContent = button.dataset.originalText;
+      if (button.dataset.originalHtml) {
+        button.innerHTML = button.dataset.originalHtml;
+        delete button.dataset.originalHtml;
       }
     }
   }
@@ -214,14 +256,23 @@
     const pill = document.getElementById('nav-user');
     const avatarEl = document.getElementById('nav-user-avatar');
     const nameEl = document.getElementById('nav-user-name');
-    if (!pill || !user) return;
-    avatarEl.textContent = getInitials(user.name);
-    avatarEl.style.backgroundColor = getAvatarColor(user.email || user.name);
-    nameEl.textContent = user.name;
-    pill.hidden = false;
+    const emailEl = document.getElementById('nav-user-email');
+    if (!user) return;
+
+    if (avatarEl) {
+      avatarEl.textContent = getInitials(user.name);
+      avatarEl.style.backgroundColor = getAvatarColor(user.email || user.name);
+    }
+    if (nameEl) nameEl.textContent = user.name;
+    if (emailEl) emailEl.textContent = user.email;
+    if (pill) pill.hidden = false;
   }
 
+  initTheme();
+
   window.utils = {
+    initTheme,
+    applyTheme,
     escapeHtml,
     getInitials,
     getAvatarColor,

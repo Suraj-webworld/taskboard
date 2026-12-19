@@ -13,6 +13,8 @@ function run() {
     console.log('Resetting database tables...');
     db.exec(`
       PRAGMA foreign_keys = OFF;
+      DROP TABLE IF EXISTS password_reset_tokens;
+      DROP TABLE IF EXISTS email_verification_tokens;
       DROP TABLE IF EXISTS activity_log;
       DROP TABLE IF EXISTS comments;
       DROP TABLE IF EXISTS tasks;

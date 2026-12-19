@@ -7,93 +7,161 @@
   <link rel="stylesheet" href="/css/style.css" />
   <link rel="stylesheet" href="/css/auth.css" />
 </head>
-<body>
+<body class="login-page">
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <main class="auth-layout">
-    <section class="auth-card" aria-labelledby="login-heading">
-      <div class="auth-header">
-        <div class="auth-logo">
+  <main class="auth-shell login-shell">
+    <section class="auth-panel login-panel">
+      <div class="auth-panel-topbar">
+        <button type="button" class="btn btn-ghost btn-sm" data-theme-toggle aria-label="Toggle color theme">
+          <span class="theme-icon" aria-hidden="true">☾</span>
+          <span class="theme-label">Dark mode</span>
+        </button>
+      </div>
+
+      <div class="auth-card" aria-labelledby="login-heading">
+        <div class="auth-header">
+          <a class="auth-mobile-logo login-mobile-brand" href="/" aria-label="TaskBoard home">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="18" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="11" rx="1"></rect>
+              </svg>
+            </span>
+            <span>TaskBoard</span>
+          </a>
+          <p class="login-eyebrow">YOUR WORKSPACE IS WAITING</p>
+          <h1 id="login-heading" class="auth-title">Welcome Back</h1>
+          <p class="auth-subtitle">Sign in to continue managing your projects.</p>
+        </div>
+
+        <div id="auth-success" class="alert alert-success" role="status" hidden></div>
+        <div id="auth-error" class="alert alert-error" role="alert" hidden></div>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address</label>
+            <div class="login-input-wrap">
+              <svg class="login-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <path d="m3 7 9 6 9-6"></path>
+              </svg>
+              <input id="email" name="email" type="email" class="form-control" placeholder="you@example.com" autocomplete="email" required />
+            </div>
+            <span class="form-error" id="email-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <div class="password-wrapper login-password-wrap">
+              <svg class="login-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+                <path d="M8 10V7a4 4 0 1 1 8 0v3"></path>
+              </svg>
+              <input id="password" name="password" type="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required />
+              <button
+                type="button"
+                class="password-toggle"
+                data-toggle-password="password"
+                aria-label="Show password"
+                title="Show password"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+            <span class="form-error" id="password-error"></span>
+            <div class="forgot-password-row">
+              <a href="/forgot-password.html">Forgot Password?</a>
+            </div>
+          </div>
+
+          <button id="login-submit" type="submit" class="btn btn-primary auth-submit">
+            Sign In
+          </button>
+        </form>
+
+        <div class="auth-footer">
+          Don't have an account? <a href="/register.html">Create an account</a>
+        </div>
+      </div>
+
+      <details class="demo-box login-demo-box">
+        <summary>Development demo accounts</summary>
+        <div class="demo-box-title">Password: <code>Password123!</code></div>
+        <div class="demo-accounts">
+          <button type="button" class="btn btn-secondary btn-sm demo-fill-btn" data-email="alice@taskboard.dev">Alice</button>
+          <button type="button" class="btn btn-secondary btn-sm demo-fill-btn" data-email="bob@taskboard.dev">Bob</button>
+          <button type="button" class="btn btn-secondary btn-sm demo-fill-btn" data-email="charlie@taskboard.dev">Charlie</button>
+        </div>
+      </details>
+    </section>
+
+    <aside class="auth-showcase login-showcase">
+      <div class="login-showcase-glow login-showcase-glow-one"></div>
+      <div class="login-showcase-glow login-showcase-glow-two"></div>
+      <div class="login-showcase-content">
+        <a class="auth-brand-badge login-brand-badge" href="/" aria-label="TaskBoard home">
           <span class="brand-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="18" rx="1"></rect>
-              <rect x="14" y="3" width="7" height="11" rx="1"></rect>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="18" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="11" rx="1.5"></rect>
             </svg>
           </span>
           <span>TaskBoard</span>
-        </div>
-        <h1 id="login-heading" class="auth-title">Welcome back</h1>
-        <p class="auth-subtitle">Sign in to access your Kanban boards</p>
-      </div>
-
-      <div id="auth-error" class="alert alert-error" role="alert" hidden></div>
-
-      <form id="login-form" novalidate>
-        <div class="form-group">
-          <label class="form-label" for="email">Email Address</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            class="form-control"
-            placeholder="you@example.com"
-            autocomplete="email"
-            required
-          />
-          <span class="form-error" id="email-error"></span>
+        </a>
+        <div class="login-showcase-copy">
+          <p class="login-showcase-kicker">PLAN · FOCUS · DELIVER</p>
+          <h2>Organize Work.<br />Achieve More.</h2>
+          <p>Bring your tasks, teams, and projects together in one clear view. Turn your next big idea into progress, one card at a time.</p>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="password">Password</label>
-          <div class="password-wrapper">
-            <input
-              id="password"
-              name="password"
-              type="password"
-              class="form-control"
-              placeholder="Enter your password"
-              autocomplete="current-password"
-              required
-            />
-            <button
-              type="button"
-              class="password-toggle"
-              data-toggle-password="password"
-              aria-label="Show password"
-              title="Show password"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-            </button>
+        <div class="login-board" aria-label="Illustration of a TaskBoard Kanban board">
+          <div class="login-board-topbar">
+            <div class="login-board-title"><span class="login-board-mark"></span> Product launch</div>
+            <div class="login-board-avatars"><span>JD</span><span>MK</span><span>+2</span></div>
           </div>
-          <span class="form-error" id="password-error"></span>
+          <div class="login-board-columns">
+            <section class="login-board-column">
+              <div class="login-column-heading"><span class="login-column-dot todo-dot"></span><span>To Do</span><span>2</span></div>
+              <article class="login-task-card">
+                <div class="login-task-label label-violet">RESEARCH</div>
+                <h3>Map customer journey</h3>
+                <div class="login-task-meta"><span class="login-task-avatar avatar-purple">AL</span><span>Today</span></div>
+              </article>
+              <article class="login-task-card login-task-card-muted">
+                <div class="login-task-label label-blue">CONTENT</div>
+                <h3>Draft launch brief</h3>
+                <div class="login-task-progress"><span style="width: 28%"></span></div>
+              </article>
+            </section>
+            <section class="login-board-column">
+              <div class="login-column-heading"><span class="login-column-dot progress-dot"></span><span>In Progress</span><span>1</span></div>
+              <article class="login-task-card">
+                <div class="login-task-label label-orange">DESIGN</div>
+                <h3>Explore visual direction</h3>
+                <div class="login-task-progress"><span style="width: 68%"></span></div>
+                <div class="login-task-meta"><span class="login-task-avatar avatar-blue">MK</span><span>3 of 5 subtasks</span></div>
+              </article>
+            </section>
+            <section class="login-board-column">
+              <div class="login-column-heading"><span class="login-column-dot done-dot"></span><span>Done</span><span>2</span></div>
+              <article class="login-task-card">
+                <div class="login-task-label label-green">STRATEGY</div>
+                <h3>Set project goals</h3>
+                <div class="login-task-meta"><span class="login-task-avatar avatar-green">JD</span><span class="login-task-check">✓</span></div>
+              </article>
+              <article class="login-task-card login-task-card-muted">
+                <div class="login-task-label label-pink">PLANNING</div>
+                <h3>Align the team</h3>
+                <div class="login-task-meta"><span class="login-task-avatar avatar-orange">SR</span><span class="login-task-check">✓</span></div>
+              </article>
+            </section>
+          </div>
         </div>
-
-        <button id="login-submit" type="submit" class="btn btn-primary auth-submit">
-          Sign In
-        </button>
-      </form>
-
-      <div class="auth-footer">
-        Don't have an account? <a href="/register.html">Create an account</a>
-      </div>
-    </section>
-
-    <aside class="demo-box" aria-label="Sample development credentials">
-      <div class="demo-box-title">Sample Seeded Accounts (Password: <code>Password123!</code>)</div>
-      <div>Click to prefill credentials for quick evaluation:</div>
-      <div class="demo-accounts">
-        <button type="button" class="btn btn-secondary btn-sm demo-fill-btn" data-email="alice@taskboard.dev">
-          Alice (Owner)
-        </button>
-        <button type="button" class="btn btn-secondary btn-sm demo-fill-btn" data-email="bob@taskboard.dev">
-          Bob (Member)
-        </button>
-        <button type="button" class="btn btn-secondary btn-sm demo-fill-btn" data-email="charlie@taskboard.dev">
-          Charlie (Non-member)
-        </button>
+        <div class="login-showcase-foot"><span class="login-foot-sparkle">✦</span> A calmer way to move work forward.</div>
       </div>
     </aside>
   </main>

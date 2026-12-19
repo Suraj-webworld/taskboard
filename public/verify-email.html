@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Your Email — TaskBoard</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/auth.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <main class="auth-shell">
+    <aside class="auth-showcase" aria-hidden="true">
+      <div class="auth-showcase-inner">
+        <div class="auth-brand-badge">
+          <span class="brand-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="18" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="11" rx="1.5"></rect>
+            </svg>
+          </span>
+          <span>TaskBoard</span>
+        </div>
+        <h2 class="auth-showcase-title">Secure team workspaces, verified from day one.</h2>
+        <p class="auth-showcase-copy">
+          Every account is protected with single-use 6-digit email verification, bcrypt credential hashing, and role-based board permissions.
+        </p>
+        <ul class="auth-feature-list">
+          <li><span class="feature-dot"></span>Cryptographically generated 6-digit OTP</li>
+          <li><span class="feature-dot"></span>Automatic 10-minute code expiration</li>
+          <li><span class="feature-dot"></span>Brute-force protection (5-attempt cap)</li>
+        </ul>
+      </div>
+    </aside>
+
+    <section class="auth-panel">
+      <div class="auth-panel-topbar">
+        <button type="button" class="btn btn-ghost btn-sm" data-theme-toggle aria-label="Toggle color theme">
+          <span class="theme-icon" aria-hidden="true">☾</span>
+          <span class="theme-label">Dark mode</span>
+        </button>
+      </div>
+
+      <div class="auth-card verify-card" aria-labelledby="verify-heading">
+        <div class="auth-header">
+          <div class="verify-shield-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+          </div>
+          <h1 id="verify-heading" class="auth-title">Verify Your Email</h1>
+          <p class="auth-subtitle">
+            We sent a 6-digit verification code to <strong id="masked-email-display">your email</strong>.
+          </p>
+        </div>
+
+        <div id="verify-alert-error" class="alert alert-error" role="alert" hidden></div>
+        <div id="verify-alert-success" class="alert alert-success" role="status" hidden></div>
+
+        <div id="missing-email-box" hidden>
+          <form id="manual-email-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="manual-email-input">Enter your registered email address</label>
+              <input
+                id="manual-email-input"
+                type="email"
+                class="form-control"
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+            <button type="submit" class="btn btn-primary auth-submit">Continue</button>
+          </form>
+        </div>
+
+        <div id="verify-form-wrap">
+          <form id="verify-form" novalidate>
+            <input type="hidden" id="otp-value" />
+            <div class="form-group">
+              <label class="form-label" style="text-align:center;display:block;margin-bottom:0.5rem;">
+                Enter 6-Digit Verification Code
+              </label>
+              <div class="otp-inputs" role="group" aria-label="6-digit verification code">
+                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-digit" aria-label="Digit 1" autocomplete="one-time-code" />
+                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-digit" aria-label="Digit 2" />
+                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-digit" aria-label="Digit 3" />
+                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-digit" aria-label="Digit 4" />
+                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-digit" aria-label="Digit 5" />
+                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-digit" aria-label="Digit 6" />
+              </div>
+              <span id="otp-error" class="form-error" style="text-align:center;"></span>
+            </div>
+
+            <button id="verify-submit" type="submit" class="btn btn-primary auth-submit">
+              Verify Email
+            </button>
+          </form>
+
+          <div class="resend-row">
+            <span id="resend-countdown-text" class="resend-countdown"></span>
+            <button id="resend-otp-btn" type="button" class="btn btn-secondary btn-sm">
+              Resend OTP
+            </button>
+          </div>
+
+          <div class="verify-secondary-actions">
+            <button id="toggle-change-email-btn" type="button" class="btn btn-ghost btn-sm" hidden>
+              Change email address
+            </button>
+            <a href="/login.html" class="btn btn-ghost btn-sm">Back to Sign In</a>
+          </div>
+
+          <div id="change-email-panel" class="change-email-panel" hidden>
+            <form id="change-email-form" novalidate>
+              <div class="form-group" style="margin-bottom:0.5rem;">
+                <label class="form-label" for="change-email-input">New Email Address</label>
+                <input
+                  id="change-email-input"
+                  type="email"
+                  class="form-control"
+                  placeholder="corrected@example.com"
+                  required
+                />
+                <span id="change-email-error" class="form-error"></span>
+              </div>
+              <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
+                <button id="change-email-cancel" type="button" class="btn btn-ghost btn-sm">Cancel</button>
+                <button id="change-email-submit" type="submit" class="btn btn-primary btn-sm">Update &amp; Send OTP</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div id="verify-success-actions" class="verify-success-actions" hidden>
+          <a id="continue-login-btn" href="/login.html" class="btn btn-primary auth-submit">
+            Continue to Sign In →
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/verify-email.js"></script>
+</body>
+</html>

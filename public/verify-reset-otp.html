@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Reset Code — TaskBoard</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/auth.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <main class="auth-shell">
+    <aside class="auth-showcase" aria-hidden="true">
+      <div class="auth-showcase-inner">
+        <div class="auth-brand-badge"><span class="brand-icon">TB</span><span>TaskBoard</span></div>
+        <h2 class="auth-showcase-title">A quick check to keep your account safe.</h2>
+        <p class="auth-showcase-copy">Verify your one-time code to continue resetting your TaskBoard password.</p>
+        <ul class="auth-feature-list">
+          <li><span class="feature-dot"></span>Code expires after 10 minutes</li>
+          <li><span class="feature-dot"></span>Five attempts maximum</li>
+          <li><span class="feature-dot"></span>One-time use only</li>
+        </ul>
+      </div>
+    </aside>
+    <section class="auth-panel">
+      <div class="auth-panel-topbar">
+        <button type="button" class="btn btn-ghost btn-sm" data-theme-toggle aria-label="Toggle color theme">
+          <span class="theme-icon" aria-hidden="true">☾</span>
+          <span class="theme-label">Dark mode</span>
+        </button>
+      </div>
+      <div class="auth-card recovery-card" aria-labelledby="reset-verify-heading">
+        <div class="auth-header">
+          <div class="auth-mobile-logo"><span class="brand-icon">TB</span><span>TaskBoard</span></div>
+          <div class="verify-shield-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3 4 6v5c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-3z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+          </div>
+          <h1 id="reset-verify-heading" class="auth-title">Check Your Email</h1>
+          <p class="auth-subtitle">Enter the 6-digit reset code sent to <strong id="reset-masked-email">your email</strong>.</p>
+        </div>
+        <div id="reset-verify-error" class="alert alert-error" role="alert" hidden></div>
+        <div id="reset-verify-success" class="alert alert-success" role="status" hidden></div>
+        <form id="reset-verify-form" novalidate>
+          <div class="form-group">
+            <span class="form-label otp-label">6-Digit Reset Code</span>
+            <div class="otp-inputs" role="group" aria-label="6-digit password reset code">
+              <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-digit" aria-label="Digit 1" autocomplete="one-time-code" />
+              <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-digit" aria-label="Digit 2" />
+              <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-digit" aria-label="Digit 3" />
+              <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-digit" aria-label="Digit 4" />
+              <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-digit" aria-label="Digit 5" />
+              <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-digit" aria-label="Digit 6" />
+            </div>
+            <span id="reset-code-error" class="form-error otp-error"></span>
+          </div>
+          <button id="reset-verify-submit" type="submit" class="btn btn-primary auth-submit">Verify Code</button>
+        </form>
+        <div class="resend-row">
+          <span id="reset-resend-countdown" class="resend-countdown" aria-live="polite"></span>
+          <button id="reset-resend-btn" type="button" class="btn btn-secondary btn-sm">Resend Code</button>
+        </div>
+        <div class="auth-footer recovery-back"><a href="/forgot-password.html">← Use a different email</a></div>
+      </div>
+    </section>
+  </main>
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/verify-reset-otp.js"></script>
+</body>
+</html>

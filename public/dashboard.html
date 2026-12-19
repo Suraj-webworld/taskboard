@@ -9,57 +9,139 @@
 </head>
 <body>
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
 
-  <header class="navbar">
-    <a href="/dashboard.html" class="navbar-brand">
-      <span class="brand-icon" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="18" rx="1"></rect>
-          <rect x="14" y="3" width="7" height="11" rx="1"></rect>
-        </svg>
-      </span>
-      <span>TaskBoard</span>
-    </a>
+  <div class="app-shell">
+    <!-- SaaS Sidebar -->
+    <aside id="dashboard-sidebar" class="sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-top">
+        <div class="sidebar-brand-row">
+          <a href="/dashboard.html" class="navbar-brand">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="18" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="11" rx="1"></rect>
+              </svg>
+            </span>
+            <span>TaskBoard</span>
+          </a>
+          <button id="close-sidebar-btn" type="button" class="btn btn-ghost btn-icon mobile-menu-btn" aria-label="Close navigation">
+            ✕
+          </button>
+        </div>
 
-    <div class="navbar-actions">
-      <div id="nav-user" class="user-pill" hidden>
-        <span id="nav-user-avatar" class="avatar avatar-sm"></span>
-        <span id="nav-user-name" class="user-name-text"></span>
+        <div>
+          <div class="sidebar-workspace-label">Boards</div>
+          <nav class="sidebar-nav">
+            <button type="button" class="sidebar-link active" data-board-scope="all">
+              <span>All Boards</span>
+              <span id="count-all-boards" class="sidebar-count">0</span>
+            </button>
+            <button type="button" class="sidebar-link" data-board-scope="owned">
+              <span>Owned by Me</span>
+              <span id="count-owned-boards" class="sidebar-count">0</span>
+            </button>
+            <button type="button" class="sidebar-link" data-board-scope="shared">
+              <span>Shared with Me</span>
+              <span id="count-shared-boards" class="sidebar-count">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <button id="sidebar-create-board-btn" type="button" class="btn btn-primary" style="width:100%;">
+          + New Board
+        </button>
       </div>
-      <button id="logout-btn" type="button" class="btn btn-secondary btn-sm">Log Out</button>
-    </div>
-  </header>
 
-  <main class="dashboard-container">
-    <div class="dashboard-header">
-      <div>
-        <h1 class="dashboard-title">Your Boards</h1>
-        <p class="dashboard-subtitle">Boards you own or collaborate on with your team</p>
+      <div class="sidebar-footer">
+        <div id="nav-user" class="sidebar-user-card" hidden>
+          <span id="nav-user-avatar" class="avatar"></span>
+          <div class="sidebar-user-meta">
+            <div id="nav-user-name" class="sidebar-user-name"></div>
+            <div id="nav-user-email" class="sidebar-user-email"></div>
+          </div>
+        </div>
+        <div class="sidebar-footer-actions">
+          <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" data-theme-toggle aria-label="Toggle color theme">
+            <span class="theme-icon" aria-hidden="true">☾</span>
+            <span class="theme-label">Dark mode</span>
+          </button>
+          <button id="logout-btn" type="button" class="btn btn-secondary btn-sm">Log Out</button>
+        </div>
       </div>
-      <button id="open-create-board-btn" type="button" class="btn btn-primary">
-        + Create Board
-      </button>
-    </div>
+    </aside>
 
-    <div id="boards-loading" class="loading-state">
-      <span class="spinner spinner-lg" aria-hidden="true"></span>
-      <p>Loading your boards...</p>
-    </div>
+    <!-- Main Content -->
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" type="button" class="btn btn-ghost btn-icon mobile-menu-btn" aria-label="Open navigation">
+            ☰
+          </button>
+          <div class="board-search-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="dashboard-board-search"
+              type="search"
+              class="board-search-input"
+              placeholder="Filter boards by name or description..."
+              aria-label="Filter boards"
+            />
+          </div>
+        </div>
 
-    <div id="boards-empty" class="empty-state" hidden>
-      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="3" width="7" height="18" rx="1"></rect>
-        <rect x="14" y="3" width="7" height="11" rx="1"></rect>
-      </svg>
-      <h3>No boards yet</h3>
-      <p>Create your first Kanban board to organize tasks, invite teammates, and track progress.</p>
-      <button id="empty-create-board-btn" type="button" class="btn btn-primary">
-        Create Your First Board
-      </button>
-    </div>
+        <button id="open-create-board-btn" type="button" class="btn btn-primary btn-sm">
+          + Create Board
+        </button>
+      </header>
 
-    <section id="boards-grid" class="boards-grid" aria-label="Boards list" hidden></section>
-  </main>
+      <main class="dashboard-container">
+        <div class="dashboard-header">
+          <div>
+            <h1 id="dashboard-view-title" class="dashboard-title">Your Boards</h1>
+            <p class="dashboard-subtitle">Boards you own or collaborate on with your team</p>
+          </div>
+        </div>
+
+        <section id="dashboard-stats" class="stats-strip" aria-label="Workspace summary" hidden>
+          <div class="stat-card">
+            <div class="stat-label">Total Boards</div>
+            <div id="stat-total-boards" class="stat-value">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Tasks</div>
+            <div id="stat-total-tasks" class="stat-value">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Owned by You</div>
+            <div id="stat-owned-boards" class="stat-value">0</div>
+          </div>
+        </section>
+
+        <div id="boards-loading" class="loading-state">
+          <span class="spinner spinner-lg" aria-hidden="true"></span>
+          <p>Loading your boards...</p>
+        </div>
+
+        <div id="boards-empty" class="empty-state" hidden>
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="18" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="11" rx="1"></rect>
+          </svg>
+          <h3 id="empty-state-heading">No boards yet</h3>
+          <p id="empty-state-copy">Create your first Kanban board to organize tasks, invite teammates, and track progress.</p>
+          <button id="empty-create-board-btn" type="button" class="btn btn-primary">
+            Create Your First Board
+          </button>
+        </div>
+
+        <section id="boards-grid" class="boards-grid" aria-label="Boards list" hidden></section>
+      </main>
+    </div>
+  </div>
 
   <!-- Create / Edit Board Modal -->
   <div id="board-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="board-modal-title">

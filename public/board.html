@@ -12,17 +12,23 @@
 
   <!-- Top App Navbar -->
   <header class="navbar">
-    <a href="/dashboard.html" class="navbar-brand">
-      <span class="brand-icon" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="18" rx="1"></rect>
-          <rect x="14" y="3" width="7" height="11" rx="1"></rect>
-        </svg>
-      </span>
-      <span>TaskBoard</span>
-    </a>
+    <div class="navbar-left">
+      <a href="/dashboard.html" class="navbar-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="18" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="11" rx="1"></rect>
+          </svg>
+        </span>
+        <span>TaskBoard</span>
+      </a>
+    </div>
 
     <div class="navbar-actions">
+      <button type="button" class="btn btn-ghost btn-sm" data-theme-toggle aria-label="Toggle color theme">
+        <span class="theme-icon" aria-hidden="true">☾</span>
+        <span class="theme-label">Dark mode</span>
+      </button>
       <div id="nav-user" class="user-pill" hidden>
         <span id="nav-user-avatar" class="avatar avatar-sm"></span>
         <span id="nav-user-name" class="user-name-text"></span>
@@ -121,7 +127,7 @@
 
   <!-- Task Details Modal -->
   <div id="task-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-xl">
       <div class="modal-header">
         <h2 id="task-modal-title" class="modal-title">Task Details</h2>
         <button type="button" class="btn btn-ghost btn-icon" data-close-modal="task-modal" aria-label="Close modal">
@@ -133,48 +139,52 @@
         <form id="task-detail-form" novalidate>
           <input type="hidden" id="task-id-input" />
 
-          <div class="form-group">
-            <label class="form-label" for="task-title-input">Title</label>
-            <input id="task-title-input" type="text" class="form-control" maxlength="160" required />
-            <span id="task-title-error" class="form-error"></span>
-          </div>
+          <div class="task-modal-split">
+            <div>
+              <div class="form-group">
+                <label class="form-label" for="task-title-input">Title</label>
+                <input id="task-title-input" type="text" class="form-control" maxlength="160" required />
+                <span id="task-title-error" class="form-error"></span>
+              </div>
 
-          <div class="form-group">
-            <label class="form-label" for="task-desc-input">Description</label>
-            <textarea id="task-desc-input" class="form-control" placeholder="Add more context or acceptance criteria..." maxlength="5000"></textarea>
-          </div>
-
-          <div class="task-modal-grid">
-            <div class="form-group">
-              <label class="form-label" for="task-priority-input">Priority</label>
-              <select id="task-priority-input" class="form-control">
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
-              </select>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="task-desc-input">Description</label>
+                <textarea id="task-desc-input" class="form-control" style="min-height: 120px;" placeholder="Add context, links, or acceptance criteria..." maxlength="5000"></textarea>
+              </div>
             </div>
 
-            <div class="form-group">
-              <label class="form-label" for="task-due-input">Due Date</label>
-              <input id="task-due-input" type="date" class="form-control" />
-            </div>
+            <div class="task-modal-sidebar">
+              <div class="form-group">
+                <label class="form-label" for="task-column-input">Column</label>
+                <select id="task-column-input" class="form-control"></select>
+              </div>
 
-            <div class="form-group">
-              <label class="form-label" for="task-assignee-input">Assignee</label>
-              <select id="task-assignee-input" class="form-control">
-                <option value="">Unassigned</option>
-              </select>
-            </div>
+              <div class="form-group">
+                <label class="form-label" for="task-priority-input">Priority</label>
+                <select id="task-priority-input" class="form-control">
+                  <option value="Low">Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                </select>
+              </div>
 
-            <div class="form-group">
-              <label class="form-label" for="task-column-input">Column</label>
-              <select id="task-column-input" class="form-control"></select>
-            </div>
-          </div>
+              <div class="form-group">
+                <label class="form-label" for="task-due-input">Due Date</label>
+                <input id="task-due-input" type="date" class="form-control" />
+              </div>
 
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-            <button id="delete-task-btn" type="button" class="btn btn-danger btn-sm">Delete Task</button>
-            <button id="save-task-btn" type="submit" class="btn btn-primary">Save Changes</button>
+              <div class="form-group">
+                <label class="form-label" for="task-assignee-input">Assignee</label>
+                <select id="task-assignee-input" class="form-control">
+                  <option value="">Unassigned</option>
+                </select>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <button id="save-task-btn" type="submit" class="btn btn-primary" style="width:100%;">Save Changes</button>
+                <button id="delete-task-btn" type="button" class="btn btn-danger btn-sm" style="width:100%;">Delete Task</button>
+              </div>
+            </div>
           </div>
         </form>
 
